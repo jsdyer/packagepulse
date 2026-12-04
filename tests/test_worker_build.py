@@ -20,5 +20,6 @@ class WorkerBuildTests(unittest.TestCase):
             self.assertIsNone(json.loads((root / "dist/config.json").read_text())["apiBase"])
             self.assertEqual(json.loads((root / "dist-worker/config.json").read_text())["apiBase"], "/api")
             self.assertNotIn('/assets/tool-metrics.js', (root / "dist-worker/index.html").read_text())
+            self.assertNotIn('/assets/tool-metrics.js', (root / 'dist-worker/release-history/index.html').read_text())
             self.assertIn('/assets/tool-metrics.js', (root / "dist/index.html").read_text())
             self.assertFalse((root / "dist-worker/worker/index.mjs").exists())

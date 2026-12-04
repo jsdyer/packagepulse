@@ -76,6 +76,9 @@ def build(root=ROOT):
         index.write_text(page, encoding="utf-8")
         from build_feed import feed
         feed(stage)
+        from build_history import history
+        history(stage, slug, reporting["{{VISIT_COUNTER}}"] if on_coolcode else "",
+                reporting["{{ISSUE_LINK}}"] if on_coolcode else "")
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

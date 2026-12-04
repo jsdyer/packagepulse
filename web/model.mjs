@@ -1,3 +1,4 @@
+import {prerelease} from './history.mjs';
 export function packageName(value) {
   if (typeof value !== 'string') throw new TypeError('Enter a public npm package name.');
   const name = value.trim();
@@ -44,15 +45,15 @@ export function releaseBuckets(pkg, months=18, now=Date.now()) {
   const last = new Date(now); if (!Number.isFinite(last.getTime()) || !Number.isInteger(months) || months<1) return [];
   const buckets = Array.from({length:months},(_,i)=>({month:new Date(Date.UTC(last.getUTCFullYear(),last.getUTCMonth()-months+1+i,1)).toISOString().slice(0,7),stable:0,prerelease:0}));
   const map = new Map(buckets.map(b=>[b.month,b]));
-  for (const release of pkg.versions) { const bucket = map.get(release.publishedAt?.slice(0,7)); if(bucket) bucket[release.version.includes('-')?'prerelease':'stable']++; }
+  for (const release of pkg.versions) { const bucket = map.get(release.publishedAt?.slice(0,7)); if(bucket) bucket[prerelease(release.version)?'prerelease':'stable']++; }
   return buckets;
 }
 export function filteredReleases(pkg, query='', channel='all') {
-  return pkg.versions.filter(v=>v.version.toLowerCase().includes(query.toLowerCase()) && (channel==='all' || (channel==='stable' ? !v.version.includes('-') : v.version.includes('-'))));
+  return pkg.versions.filter(v=>v.version.toLowerCase().includes(query.toLowerCase()) && (channel==='all' || (channel==='stable' ? !prerelease(v.version) : prerelease(v.version))));
 }
 export function dependencyDifference(a, b) {
   const first = a?.dependencies || {}, second = b?.dependencies || {};
-  return [...new Set([...Object.keys(first),...Object.keys(second)])].sort().map(name=>({name,a:first[name] || null,b:second[name] || null}));
+  return [...new Set([...Object.keys(first),...Object.keys(second)])].sort().map(name=>({name,a:Object.hasOwn(first,name)?first[name]:null,b:Object.hasOwn(second,name)?second[name]:null}));
 }
 export function csvCell(value) { const s=String(value??''); return '"'+(/^[=+\-@\t\r]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'; }
 export function releasesCSV(packages) {
@@ -63,6 +64,11 @@ export function releasesCSV(packages) {
 export function validateConfig(config) {
   if (!config || !Array.isArray(config.defaultPackages) || config.defaultPackages.length<1 || config.defaultPackages.length>2 || !Array.isArray(config.examplePackages)) throw new Error('Configure one or two default packages and an examplePackages array.');
   [...config.defaultPackages,...config.examplePackages].forEach(packageName);
+  if (config.livePairs !== undefined && !Array.isArray(config.livePairs)) throw new Error('Use an array of live pairs.');
+  for (const pair of config.livePairs || []) {
+    if (!Array.isArray(pair) || pair.length !== 2) throw new Error('Choose two package names per live pair.');
+    pair.forEach(packageName);
+  }
   for(const key of ['requestTimeoutMs','maxResponseBytes','releasePageSize','timelineMonths']) if(!Number.isInteger(config[key]) || config[key]<1) throw new Error(`Invalid ${key} in config.json.`);
   if(typeof config.statsPeriod!=='string' || !config.statsPeriod.trim()) throw new Error('Choose a jsDelivr statsPeriod.');
   if (config.apiBase != null) lookupURL('package','vue',config.statsPeriod,config.apiBase);

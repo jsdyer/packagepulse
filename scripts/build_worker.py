@@ -17,11 +17,11 @@ def build_worker(root=ROOT):
     config = json.loads(path.read_text())
     config["apiBase"] = "/api"
     path.write_text(json.dumps(config, indent=2) + "\n")
-    index = output / "index.html"
-    page = index.read_text()
-    # The hub counter is a root-relative file available only on CoolCode.
-    page = page.replace('<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>', '')
-    index.write_text(page)
+    for index in output.rglob("index.html"):
+        page = index.read_text()
+        # The hub counter is a root-relative file available only on CoolCode.
+        page = page.replace('<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>', '')
+        index.write_text(page)
     print("Built dist-worker/ with a same-origin package API")
 
 

@@ -44,12 +44,41 @@ def main():
                 page.locator(".package-card").first.wait_for()
                 assert page.locator(".package-card").count() == len(config["defaultPackages"])
                 assert "retained" in page.locator("#status").inner_text().lower()
+                page.locator('#plot button').first.click()
+                assert 'year=' in page.url
+                page.locator('#metric').select_option('pre')
+                assert 'metric=pre' in page.url
+                page.locator('#metric').select_option('all')
+                page.locator('#key button').first.click()
+                page.locator('#drill details').first.locator('summary').click()
+                page.locator('#drill details a').first.wait_for()
+                page.locator('#after').select_option(index=0)
+                assert 'package=' in page.url
+                saved_pair = page.url
+                page.reload()
+                page.wait_for_function("document.querySelector('#delta table')")
+                assert page.url == saved_pair
+                page.set_viewport_size({"width":320,"height":800})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.set_viewport_size({"width":1280,"height":1000})
+                if config.get('livePairs'):
+                    page.locator('#live-pairs button').first.click()
+                    page.wait_for_function("document.querySelector('#status').textContent.includes('Live lookup')")
+                    assert page.locator('#package-a').input_value()==config['livePairs'][0][0]
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 page.locator("#package-a").fill("brand-new-package")
                 page.locator("#package-b").fill("@example/not-in-config")
                 page.locator("#lookup").click()
                 page.locator('.package-card[data-package="brand-new-package"]').wait_for()
                 assert page.locator('.package-card[data-package="@example/not-in-config"]').count() == 1
+                assert "brand-new-package" not in page.url
+                page.locator('#metric').select_option('cdn')
+                assert 'brand-new-package · 0' in page.locator('#reading').inner_text()
+                page.locator('#metric').select_option('all')
+                page.locator('#drill > div > button').first.click()
+                assert 'Removed 1' in page.locator('#delta').inner_text()
+                assert 'Not supplied' in page.locator('#delta').inner_text()
+                assert "brand-new-package" not in page.url
                 assert page.locator("img").count() == 0
                 assert "2 of 2" in page.locator("#status").inner_text()
                 assert page.locator("#dependency-table").inner_text().count("dep-one") == 1

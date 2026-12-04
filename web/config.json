@@ -11,6 +11,11 @@
     "vite",
     "typescript"
   ],
+  "livePairs": [
+    ["react", "vue"],
+    ["express", "fastify"],
+    ["vite", "webpack"]
+  ],
   "statsPeriod": "month",
   "requestTimeoutMs": 30000,
   "maxResponseBytes": 40000000,

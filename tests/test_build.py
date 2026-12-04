@@ -48,6 +48,23 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
                 self.assertNotIn("{{", page)
 
+    def test_saved_history_uses_configured_packages_and_lists_both_canonicals(self):
+        from xml.etree import ElementTree as ET
+        web = self.root / 'web'
+        (web/'config.json').write_text(json.dumps(dict(defaultPackages=['@scope/example'])))
+        pkg = dict(name='@scope/example', capturedAt='2024-03-01', versions=[
+            dict(version='1.0.0', publishedAt='2022-01-01'),
+            dict(version='2.0.0', publishedAt='2024-02-01')])
+        (web/'data/defaults.json').write_text(json.dumps(dict(packages=[dict(pkg=pkg)])))
+        build(self.root)
+        page = (self.root/'dist/release-history/index.html').read_text()
+        self.assertIn('#year=2023', page)
+        self.assertIn('package=%40scope%2Fexample&amp;from=1.0.0&amp;to=2.0.0', page)
+        self.assertIn('@scope/example', page)
+        urls = ET.parse(self.root/'dist/sitemap.xml').findall('.//{*}loc')
+        self.assertEqual([x.text for x in urls], ['https://coolcode.ca/packagepulse/',
+                                                 'https://coolcode.ca/packagepulse/release-history/'])
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

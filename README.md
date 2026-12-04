@@ -3,9 +3,17 @@
 [Open Package Pulse](https://coolcode.ca/packagepulse/) to inspect a public npm package’s release history, publisher tags, current maintainers, direct dependencies and dated jsDelivr CDN requests. Compare any two package names, including scoped names such as `@sveltejs/kit`. No registration, API key, package installation or backend is required.
 
 <!-- coolcode:guide -->
-Enter any public npm package, optionally add a second, and choose Look up live. The latest publisher tag can differ from the newest release; CDN requests are not npm downloads or unique users.
-Installed-version watchlists are temporary until explicitly saved in this browser; public package checks never send installed versions. The weekly public RSS feed follows configured defaults, not visitors’ private watchlists. Comparisons use exact SemVer precedence and the publisher’s latest tag; ranges remain unclassified.
+Pick a year to see what shipped, compare two versions of one package or graph daily jsDelivr requests. The saved examples work immediately. Look up any other public npm package to use the same charts. One person can make many CDN requests. A watchlist stays temporary until you save it in your browser.
 <!-- /coolcode:guide -->
+
+## Start with a question
+
+- [Who published more versions in 2016?](https://coolcode.ca/packagepulse/#year=2016) Select a year to inspect the dated versions behind each bar. Open the first and last releases together or browse the list. Missing years inside a package’s history have zero retained records. Dashes lie outside the dated history. An incomplete capture year can change.
+- [What changed between Vue 2.0.0 and 3.0.0?](https://coolcode.ca/packagepulse/#package=vue&from=2.0.0&to=3.0.0) Pick any two versions of one package. Each added, removed or changed declaration counts once in its own category. Runtime counts refer to the dependencies field alone. Reported unpacked size excludes separately installed dependencies. Missing sizes remain unknown.
+- [When did CDN requests peak?](https://coolcode.ca/packagepulse/#metric=cdn) Each day uses the provider’s reported count across versions. A dash means there was no figure. Use the peak buttons to jump to the first maximum.
+- [Read the saved annual histories](https://coolcode.ca/packagepulse/release-history/) without JavaScript. The build generates this page and the project sitemap offline. Its bars scale to each individual package. The interactive comparison uses one shared scale.
+
+The annual chart includes all dated versions by default. Its prerelease filter looks for a hyphen before any build metadata. Major shortcuts compare successive dated x.0.0 records present in this capture. Date ties follow the registry record’s normalized version ordering. Links in the chart and comparison reopen saved packages as their captures refresh. Live names stay out of these links. Changing the saved examples can make an older selection unavailable.
 
 ## Use the tool
 
@@ -27,6 +35,7 @@ Edit **[`web/config.json`](web/config.json)**. No application logic or count con
 {
   "defaultPackages": ["express", "@sveltejs/kit"],
   "examplePackages": ["express", "@sveltejs/kit", "vue", "preact", "vite", "typescript", "fastify", "astro"],
+  "livePairs": [["react", "vue"], ["express", "fastify"]],
   "statsPeriod": "month",
   "requestTimeoutMs": 30000,
   "maxResponseBytes": 40000000,
@@ -37,6 +46,7 @@ Edit **[`web/config.json`](web/config.json)**. No application logic or count con
 
 - `defaultPackages`: one or two packages for the comparison desk. Two is the number of comparison columns, not an allowed-package list.
 - `examplePackages`: any number of shortcut buttons. Buttons fill the first field; they do not automatically send requests.
+- `livePairs`: optional one-click live comparisons. Clicking a pair sends its two public names to the same providers as the live form. These shortcuts do not change retained captures or RSS.
 - `statsPeriod`: a jsDelivr period such as `month`, `week` or an available historical month. The returned coverage dates are shown. See the [period API](https://data.jsdelivr.com/v1/stats/periods) for availability.
 - `releasePageSize`: displayed rows per pagination step, not a collection cap.
 - `timelineMonths`: calendar months to chart. Other release records remain searchable and exportable.
@@ -64,7 +74,7 @@ Both services support cross-origin browser requests. API availability and upstre
 
 ## Privacy
 
-The initial view reads files from CoolCode only. **Look up live** sends public package names, your IP address and ordinary request metadata to npm and jsDelivr. Do not enter private package names if you do not want those names sent. There is no account, API secret or background polling. Results live in tab memory unless you download them. Installed-version watchlists are stored in this browser only after an explicit Save; Forget removes the saved copy. CoolCode’s shared counter records aggregate opens separately; package inputs are not sent to that counter.
+The initial view reads files from CoolCode only. **Look up live**, the live pair buttons and watchlist checks send public package names, your IP address and ordinary request metadata to npm and jsDelivr. Do not enter private package names if you do not want those names sent. There is no account, API secret or background polling. Results live in tab memory unless you download them. Installed-version watchlists are stored in this browser only after an explicit Save; Forget removes the saved copy. CoolCode’s shared counter records aggregate opens separately; package inputs are not sent to that counter.
 
 ## Optional Cloudflare Worker
 
@@ -74,7 +84,7 @@ The Worker only retrieves npm package metadata and jsDelivr statistics; it canno
 
 ## Development
 
-Source is in `web/`, pure transformations in `web/model.mjs`, the collector in `scripts/refresh.mjs`. The standard-library Python builder copies static assets and injects reviewed metadata and shared reporting links. `dist/` is generated and ignored.
+Source is in `web/`, pure transformations in `web/model.mjs` and `web/history.mjs`, the collector in `scripts/refresh.mjs`. The standard-library Python builder copies static assets and injects reviewed metadata and shared reporting links. `dist/` is generated and ignored.
 
 Run the three check commands above. GitHub Actions additionally runs `tests/browser_smoke.py` in Chromium with deterministic mocked live APIs, exercises a package outside the configured defaults, exports CSV, checks text rendering and verifies a 390px viewport. Browser tests are test-only dependencies. The browser app has no framework or runtime dependency installation. The optional Worker uses pinned Wrangler build tooling; `npm run build` creates its separate ignored `dist-worker/` output.
 
