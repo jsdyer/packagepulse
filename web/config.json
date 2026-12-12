@@ -16,6 +16,13 @@
     ["express", "fastify"],
     ["vite", "webpack"]
   ],
+  "registryDefaults": [["php", "laravel/framework"], ["hex", "phoenix"]],
+  "registryExamples": [
+    ["JSON libraries", ["nuget", "Newtonsoft.Json"], ["hex", "jason"]],
+    ["HTTP clients", ["php", "guzzlehttp/guzzle"], ["npm", "axios"]],
+    ["PHP logging", ["php", "monolog/monolog"], ["php", "psr/log"]]
+  ],
+  "registrySuggestions": 8,
   "statsPeriod": "month",
   "requestTimeoutMs": 30000,
   "maxResponseBytes": 40000000,

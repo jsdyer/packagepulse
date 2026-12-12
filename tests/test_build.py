@@ -48,7 +48,7 @@ class BuildTests(unittest.TestCase):
                 self.assertEqual(f'https://coolcode.ca/report/?tool={slug}' in page, enabled)
                 self.assertNotIn("{{", page)
 
-    def test_saved_history_uses_configured_packages_and_lists_both_canonicals(self):
+    def test_saved_history_uses_configured_packages_and_lists_all_canonicals(self):
         from xml.etree import ElementTree as ET
         web = self.root / 'web'
         (web/'config.json').write_text(json.dumps(dict(defaultPackages=['@scope/example'])))
@@ -63,7 +63,11 @@ class BuildTests(unittest.TestCase):
         self.assertIn('@scope/example', page)
         urls = ET.parse(self.root/'dist/sitemap.xml').findall('.//{*}loc')
         self.assertEqual([x.text for x in urls], ['https://coolcode.ca/packagepulse/',
-                                                 'https://coolcode.ca/packagepulse/release-history/'])
+                                                 'https://coolcode.ca/packagepulse/release-history/',
+                                                 'https://coolcode.ca/packagepulse/registries/'])
+        comparison=(self.root/'dist/registries/index.html').read_text()
+        self.assertNotIn('{{', comparison)
+        self.assertIn('/assets/tool-metrics.js', comparison)
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")

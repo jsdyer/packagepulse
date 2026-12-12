@@ -1,10 +1,25 @@
 # Package Pulse
 
-[Open Package Pulse](https://coolcode.ca/packagepulse/) to inspect a public npm package’s release history, publisher tags, current maintainers, direct dependencies and dated jsDelivr CDN requests. Compare any two package names, including scoped names such as `@sveltejs/kit`. No registration, API key, package installation or backend is required.
+[Open Package Pulse](https://coolcode.ca/packagepulse/) to compare public release histories across Packagist, Hex, NuGet and npm, or inspect an npm package’s release history, publisher tags, current maintainers, direct dependencies and dated jsDelivr CDN requests. Compare any two package names, including scoped names such as `@sveltejs/kit`. No registration, API key, package installation or backend is required.
 
 <!-- coolcode:guide -->
-Pick a year to see what shipped, compare two versions of one package or graph daily jsDelivr requests. The saved examples work immediately. Look up any other public npm package to use the same charts. One person can make many CDN requests. A watchlist stays temporary until you save it in your browser.
+Try Compare registries. In 2020, Laravel published 184 versions on 84 different UTC dates. Phoenix had 15 versions on 14 dates. Switch between releases and release days, select a month, then search for another pair. The npm tab also compares dependencies and daily jsDelivr requests.
 <!-- /coolcode:guide -->
+
+## Compare registries
+
+[When did the projects ship?](https://coolcode.ca/packagepulse/registries/) opens a dated comparison of two web frameworks. A team may publish multiple versions from different branches on one day. Select **Release days** to count each UTC date once per package. The initial year has the greatest combined count among years when both histories have releases. If those years never overlap, all years are considered. Peak buttons take you to the busiest year for one package. Ties keep the first year.
+
+Use **Find names** with a word such as `logging` to see matches from just one registry. Select a suggestion or use the exact name. Leave B empty to examine a single project. **Compare live** requests public records for A and B, keeping any successful history if the other fails. A missing year before the first observed publication appears as a dash. A year inside the observed history with no matching versions is zero. Partial years can change. The CSV includes dated versions from all years under the selected preview filter, even in Release days mode. The source date column distinguishes older Composer entries without a registry publication timestamp.
+
+| Public API | Request and identifiers | How dates are compared |
+| --- | --- | --- |
+| [Packagist](https://packagist.org/apidoc) | `packagist.org/search.json?q=` returns package names for `packagist.org/packages/{vendor}/{package}.json`. | Use `version` and `published-time`, falling back to `time` (source date). Skip development branches and identify previews with `version_normalized`. |
+| [Hex](https://hexpm.github.io/hexpm/) | `hex.pm/api/packages?search=` and `hex.pm/api/packages/{name}`. | Match `releases[].version` to `inserted_at`, omitting keys present in `retirements`. |
+| [NuGet V3](https://learn.microsoft.com/en-us/nuget/api/registration-base-url-resource) | `azuresearch-usnc.nuget.org/query` supplies package IDs. Read `api.nuget.org/v3/registration5-gz-semver2/{lowercase-id}/index.json` and any linked pages for that package sequentially. Endpoints correspond to SearchQueryService 3.5.0 and RegistrationsBaseUrl 3.6.0 from [the service index](https://api.nuget.org/v3/index.json). | Count dated `catalogEntry.version` by `published`, excluding unlisted versions and 1900 placeholder dates. Reject incomplete page sets. |
+| [npm](https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md) | `registry.npmjs.org/-/v1/search?text=` and `registry.npmjs.org/{encoded package name}`. | Match retained `versions` keys to `time[version]`. |
+
+Each adapter in [the comparison model](web/registries/model.mjs) keeps registry, package name, exact version and UTC timestamp together. Matching names across services need not identify the same software. Preview classification uses a hyphen before build metadata. Tags may vary across ecosystems. Old records can disappear, dates can be revised, and counts measure publication activity only. Try `Newtonsoft.Json` against `jason`, or `guzzlehttp/guzzle` against `axios`.
 
 ## Start with a question
 
@@ -52,6 +67,10 @@ Edit **[`web/config.json`](web/config.json)**. No application logic or count con
 - `timelineMonths`: calendar months to chart. Other release records remain searchable and exportable.
 - `requestTimeoutMs` and `maxResponseBytes`: explicit resource guards, not package eligibility rules. Increase them for an unusually large public record if needed.
 
+For the Compare registries tab, `registryDefaults` contains one or two pairs of registry ID and exact public name. Example values are `[["php","laravel/framework"],["hex","phoenix"]]`. Use `nuget` and `npm` for the other registries. Add a shortcut to `registryExamples` with a label and one or two pairs, for example `["Test tools",["php","phpunit/phpunit"],["nuget","NUnit"]]`. `registrySuggestions` controls the number of initial search matches, subject to provider limits. Visitors can always enter names directly. The request timeout and size budget apply to a whole registry lookup including all its pages. A large or incomplete history produces a visible failure.
+
+The existing weekly workflow updates `registries` within `web/data/defaults.json` alongside the npm examples. A failed registry comparison refresh retains both previous records and their original dates, with a workflow warning. The existing npm RSS feed still covers only configured npm defaults. A visitor lookup never alters the public examples or feed.
+
 **Publishing config edits:** commit to `main`. The workflow refreshes retained defaults, checks the app, and publishes GitHub Pages. Alternatively choose **Actions → Package Pulse · Check and publish → Run workflow**, with **Refresh retained default packages** enabled. The normal command-line build remains offline.
 
 A new default can also be looked up immediately through the live form before refreshing its retained capture. To refresh locally:
@@ -74,7 +93,7 @@ Both services support cross-origin browser requests. API availability and upstre
 
 ## Privacy
 
-The initial view reads files from CoolCode only. **Look up live**, the live pair buttons and watchlist checks send public package names, your IP address and ordinary request metadata to npm and jsDelivr. Do not enter private package names if you do not want those names sent. There is no account, API secret or background polling. Results live in tab memory unless you download them. Installed-version watchlists are stored in this browser only after an explicit Save; Forget removes the saved copy. CoolCode’s shared counter records aggregate opens separately; package inputs are not sent to that counter.
+The initial view reads files from CoolCode only. In Compare registries, Find names sends the typed query directly to its selected registry. Comparing live or choosing a live shortcut sends only public package IDs to their selected registries. Browser requests include typical connection details and the site origin. Names are kept in tab memory and omitted from page URLs. The optional Worker deployment also uses direct browser requests for this tab. **Look up live**, the live pair buttons and watchlist checks send public package names, your IP address and ordinary request metadata to npm and jsDelivr. Do not enter private package names if you do not want those names sent. There is no account, API secret or background polling. Results live in tab memory unless you download them. Installed-version watchlists are stored in this browser only after an explicit Save; Forget removes the saved copy. CoolCode’s shared counter records aggregate opens separately; package inputs are not sent to that counter.
 
 ## Optional Cloudflare Worker
 

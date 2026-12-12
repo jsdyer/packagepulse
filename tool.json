@@ -1,7 +1,7 @@
 {
   "id": "packagepulse",
   "title": "Package Pulse",
-  "description": "Graph npm releases by year, compare dependencies and sizes between versions, explore daily CDN requests and check your installed versions.",
+  "description": "Compare release histories across npm, Packagist, NuGet and Hex. Explore npm dependency changes, package sizes and daily CDN requests.",
   "category": "projects",
   "tags": [
     "npm",
@@ -13,7 +13,17 @@
     "Vue",
     "Preact",
     "JavaScript",
-    "release history"
+    "release history",
+    "PHP",
+    "Composer",
+    "Packagist",
+    "NuGet",
+    ".NET",
+    "Hex",
+    "Elixir",
+    "Erlang",
+    "Laravel",
+    "Phoenix"
   ],
   "icon": "package-search",
   "url": "/packagepulse/",
@@ -22,7 +32,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Live public npm metadata and jsDelivr CDN usage, with dated default captures, local installed-version watchlists and weekly release RSS.",
+    "detail": "Public package records from npm, Packagist, NuGet and Hex, jsDelivr CDN counts, weekly examples, npm RSS and optional local watchlists.",
     "cadence": "Weekly"
   }
 }

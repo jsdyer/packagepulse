@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare package releases across Packagist, Hex, NuGet and npm · Package Pulse</title>
+<meta name="description" content="Compare two software packages by release year and month. Check version dates across PHP, Elixir, Erlang, .NET and JavaScript registries.">
+<link rel="canonical" href="https://coolcode.ca/{{TOOL_ID}}/registries/">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="compare.css">
+<script type="module" src="compare.mjs"></script>
+{{VISIT_COUNTER}}
+</head>
+<body>
+<a class="skip" href="#picker">Skip to package lookup</a>
+<header><a class="brand" href="https://coolcode.ca/">CoolCode<span> / package pulse</span></a><nav><a href="#sources">Sources &amp; method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
+<main>
+<nav class="pp-tabs" aria-label="Package Pulse views"><a href="../">npm details</a><a href="./" aria-current="page">Compare registries</a><a href="../release-history/">Saved histories</a></nav>
+<div class="board">
+<section class="intro">
+<p class="eyebrow">PACKAGE PULSE · RELEASE HISTORY</p>
+<h1>When did they ship?</h1>
+<p>A team can publish ten versions in one day. Compare versions or count the days a project shipped.</p>
+<a href="#results" id="jump">Jump to the chart ↓</a>
+</section>
+<form id="picker" autocomplete="off">
+<div class="pickers" id="slots"></div>
+<div class="actions">
+<button id="submit" disabled>Compare live</button>
+<button id="restore" type="button" class="secondary" disabled>Restore saved pair</button>
+</div>
+<p class="small">Find names sends your search to that registry. Compare live and the examples below send public package names to the selected registries. No package code runs.</p>
+<div id="examples" class="actions"></div>
+<p role="status" id="notice" tabindex="-1">Loading the saved release histories…</p>
+<noscript>Enable JavaScript to compare registries or <a href="../release-history/">read saved npm histories</a>.</noscript>
+</form>
+<section id="results" hidden aria-labelledby="title">
+<div class="actions result-title"><h2 id="title">Releases per year</h2><label>Show<select id="metric"><option value="releases">Releases</option><option value="days">Release days</option></select></label><label>Include<select id="channel"><option value="all">All dated versions</option><option value="main">Exclude previews</option><option value="preview">Only previews</option></select></label></div>
+<div id="cards"></div>
+<div id="years" role="group" aria-label="Choose a year"></div>
+<p class="small">Pick a year above to see its months. Each release day counts once in UTC. Same scale for both packages. A dash marks a year outside the dated history. Zero means no matching releases. The last year may be incomplete.</p>
+<div id="summary" role="status"></div>
+<div class="actions"><h3 id="month-title"></h3><button class="secondary" id="whole">Show whole year</button></div>
+<div id="months" role="group" aria-label="Filter the lists by month"></div>
+<a href="#picker" class="edit">Choose other packages ↑</a><div id="lists"></div>
+<div class="actions" id="exports"><button id="export">Download all years as CSV</button><span class="small">Includes the selected preview filter.</span></div>
+</section>
+<section id="sources">
+<h2>What counts as a release?</h2>
+<p>Each bar counts dated versions a registry still reports, using UTC. Teams publish differently. A release can be a small patch or a major change. More releases do not establish popularity or quality. “Preview” means a hyphen before build metadata, using the normalized Composer version for PHP.</p>
+<ul>
+<li><a href="https://packagist.org/apidoc">Packagist</a> supplies PHP publication dates. Branches marked dev are excluded. The list marks any fallback to a source date.</li>
+<li><a href="https://hexpm.github.io/hexpm/">Hex</a> supplies dates when Elixir and Erlang releases were added. Marked retirements are excluded.</li>
+<li><a href="https://learn.microsoft.com/en-us/nuget/api/registration-base-url-resource">NuGet</a> supplies .NET publication dates. Unlisted releases and placeholder dates are excluded.</li>
+<li><a href="https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md">npm</a> supplies publication dates for versions in its public record. Visit <a href="../">npm details</a> to compare dependencies.</li>
+</ul>
+<p>Saved examples are checked weekly. Live results stay in this tab unless you export them. Registries receive ordinary connection details when you request data. Enter public names only.</p>
+</section>
+</div>
+</main>
+<footer><a href="https://coolcode.ca/">More CoolCode tools</a><span>Package Pulse · By Jeffrey Dyer</span>{{ISSUE_LINK}}</footer>
+</body></html>

@@ -74,6 +74,11 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         index.write_text(page, encoding="utf-8")
+        registry = stage / "registries" / "index.html"
+        comparison = registry.read_text(encoding="utf-8")
+        for token, value in {**reporting,"{{TOOL_ID}}": slug, "{{SOURCE_URL}}": escape(tool["source"])}.items():
+            comparison = comparison.replace(token, value if token not in reporting or on_coolcode else "")
+        registry.write_text(comparison,encoding="utf-8")
         from build_feed import feed
         feed(stage)
         from build_history import history

@@ -62,3 +62,9 @@
 #live-pairs{margin-top:1rem;gap:.5rem}
 .hero-link{display:inline-block;margin-right:.8rem;margin-bottom:.3rem}
 .starts a{overflow-wrap:anywhere}
+.pp-tabs{display:flex;gap:.3rem;max-width:none;flex-wrap:wrap;justify-content:flex-start;margin:0 clamp(.7rem,3vw,3rem) 1rem;align-items:center}
+.pp-tabs a{font-weight:700;font-size:.94rem;padding:.5rem .8rem;border-radius:6px;line-height:1.4}
+.pp-tabs a[aria-current]{background:var(--ink);color:white;text-decoration:none}
+.pp-tabs a:not([aria-current]):hover{background:var(--soft)}
+.history-guide .pp-tabs{margin-inline:0}
+@media(max-width:700px){.pp-tabs{gap:.12rem}.pp-tabs a{padding:.5rem .45rem;font-size:.82rem}}

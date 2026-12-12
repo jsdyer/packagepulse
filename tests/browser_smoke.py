@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
+import os
 import shutil
 import tempfile
 import threading
@@ -27,7 +28,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get("CHROME_BIN"))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -120,6 +121,35 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.locator('a[href="./registries/"]').click()
+                page.locator('#name-0').wait_for()
+                page.route('https://hex.pm/api/packages**', lambda route:
+                    route.fulfill(status=200, headers={'Access-Control-Allow-Origin':'*'},
+                        json=[{'name':'extra_package'}] if '?' in route.request.url else
+                        {'name':'extra_package','releases':[{'version':v,'inserted_at':'2023-10-05T13:00:00Z'}
+                            for v in ['0.1.0','0.1.1','0.1.2-rc']]}))
+                for width in [320,1280]:
+                    page.set_viewport_size({"width":width,"height":890})
+                    page.select_option('#registry-0','hex')
+                    page.fill('#name-0','extra')
+                    page.locator('.slot>button').first.click()
+                    page.locator('.suggestions button').first.click()
+                    page.fill('#name-1','')
+                    page.click('#submit')
+                    page.wait_for_function("document.querySelector('#notice').textContent.includes('Live results')")
+                    assert '3 releases' in page.inner_text('#summary')
+                    page.select_option('#metric','days')
+                    assert '1 release day' in page.inner_text('#summary')
+                    page.locator('#months button').nth(9).click()
+                    assert 'Oct 2023' in page.inner_text('#lists')
+                    page.select_option('#metric','releases')
+                    page.select_option('#channel','main')
+                    assert '2 releases' in page.inner_text('#summary')
+                    page.select_option('#channel','all')
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    with page.expect_download() as export:page.click('#export')
+                    assert 'extra_package' in export.value.path().read_text()
+                    if page.locator('#restore').is_enabled():page.click('#restore')
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: dynamic/scoped lookup, comparison, safe text, filters, export and mobile layout")

@@ -50,7 +50,7 @@ def history(stage, slug, counter, report):
 <link rel="canonical" href="{base}release-history/"><link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="application/rss+xml" title="Package Pulse releases" href="../feed.xml">{counter}</head>
 <body><header><a class="brand" href="../">Package Pulse</a><a href="https://coolcode.ca/">CoolCode</a></header>
-<main class="history-guide"><p class="eyebrow">SAVED PACKAGE HISTORIES</p><h1>{title}</h1>
+<main class="history-guide"><nav class="pp-tabs" aria-label="Package Pulse views"><a href="../">npm details</a><a href="../registries/">Compare registries</a><a href="./" aria-current="page">Saved histories</a></nav><p class="eyebrow">SAVED PACKAGE HISTORIES</p><h1>{title}</h1>
 <p>How often do the teams behind these packages publish a version? Pick a year to put their counts on the same scale,
 or compare two releases to see which dependencies changed.</p>
 <p>Each bar counts dated versions still present in the public npm record, including prereleases. Dates use UTC.
@@ -64,4 +64,4 @@ The counts cannot establish how many people installed a package or whether it is
     (folder / 'index.html').write_text(page,encoding='utf-8')
     (stage / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        f'<url><loc>{base}</loc></url><url><loc>{base}release-history/</loc></url></urlset>\n')
+        f'<url><loc>{base}</loc></url><url><loc>{base}release-history/</loc></url><url><loc>{base}registries/</loc></url></urlset>\n')
