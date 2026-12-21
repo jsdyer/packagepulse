@@ -1,16 +1,26 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compare Package Releases, Versions and Dependencies · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="alternate" type="application/rss+xml" title="Package Pulse releases" href="./feed.xml"><link rel="canonical" href="https://coolcode.ca/{{TOOL_ID}}/"><link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
-</head><body>
+</head><body class="pulse">
 <a class="skip" href="#workbench">Skip to package lookup</a>
 <header><a class="brand" href="https://coolcode.ca/">CoolCode<span> / package pulse</span></a><nav><a href="#method">Sources & method</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
 <main>
 <nav class="pp-tabs" aria-label="Package Pulse views"><a href="./" aria-current="page">npm details</a><a href="./registries/">Compare registries</a><a href="./release-history/">Saved histories</a></nav>
 <section class="hero">
-<div><p class="eyebrow">PACKAGE PULSE · NPM RELEASE HISTORY</p>
-<h1>How did a package <em>change?</em></h1>
-<p class="lead">Pick a year to see what shipped. Compare two versions to find out which dependencies appeared, what disappeared and how its size changed.</p>
-<a class="hero-link" href="#workbench">Look up any public npm package</a>  <a class="hero-link" href="./release-history/">Read the saved histories</a></div>
-<div class="starts"><p class="eyebrow">EXPLORE THE SAVED EXAMPLES</p><div id="shortcuts"></div><noscript><a href="./release-history/">Browse year by year without JavaScript</a></noscript></div>
+<div class="hero-copy">
+<p class="eyebrow">npm · Release history</p>
+<h1>Package <em>Pulse</em></h1>
+<p class="lead">Compare releases by year, then pick two versions to see what changed in their dependencies and size.
+<span class="actions-bar">
+<a class="hero-link" href="#workbench">Look up npm</a>
+<a class="hero-link" href="#versions">Compare versions</a>
+<a class="hero-link" href="#watchlist">Watchlist</a>
+<a class="hero-link" href="#saved-examples">Examples</a>
+</span>
+</p>
+</div>
+<div class="parcel" aria-hidden="true"></div>
 </section>
+
+<noscript><a href="./release-history/">Read the saved histories</a></noscript>
 <section id="explore" class="workbench" hidden aria-label="Explore the loaded packages">
 <div id="history" tabindex="-1">
 <div class="section-heading"><div><p class="eyebrow">COMPARE ACTIVITY</p><h2 id="chart-title"></h2></div>
@@ -18,10 +28,23 @@
 <div id="key"></div><div id="plot"></div><div id="reading" aria-live="polite"></div>
 </div><p class="small" id="coverage"></p><p id="chart-link" class="small"></p><div id="drill"></div>
 <section id="versions" tabindex="-1"><p class="eyebrow">INSIDE ONE PACKAGE</p><h2>What changed between versions?</h2>
-<div class="choices"><label>Package<select id="diff-name"></select></label><label>From version<select id="before"></select></label><label>To version<select id="after"></select></label></div>
+<p class="small">Step through dated releases in publication order, including previews. Dates are UTC. Tied dates follow the order in each list.</p>
+<div class="choices">
+<div><label>Package<select id="diff-name"></select></label><button id="reverse" type="button">Swap versions</button></div>
+<div><label>From version<select id="before"></select></label>
+<div class="steps"><button type="button" id="before-older" aria-label="Older From version">← Older</button><button type="button" id="before-newer" aria-label="Newer From version">Newer →</button></div></div>
+<div><label>To version<select id="after"></select></label>
+<div class="steps"><button type="button" id="after-older" aria-label="Older To version">← Older</button><button type="button" id="after-newer" aria-label="Newer To version">Newer →</button></div></div>
+</div>
+<p id="version-status" class="small" role="status"></p>
 <div id="milestones"></div><div id="delta" aria-live="polite"></div></section>
 <p id="share-note"></p><a href="#workbench">Change packages or inspect every release ↓</a>
 </section>
+<div id="saved-examples" class="starts">
+<p class="eyebrow">Try a saved comparison</p>
+<div id="shortcuts"></div>
+<noscript><a href="./release-history/">Browse year by year without JavaScript</a></noscript>
+</div>
 <section id="workbench" class="workbench"><div class="section-heading"><div><p class="eyebrow">LIVE NPM AND JSDELIVR LOOKUPS</p><h2>Explore another package</h2></div><span class="pill">Any public npm package</span></div>
 <form id="lookup-form"><div class="lookup-fields"><label>Package<input id="package-a" placeholder="vue or @sveltejs/kit" required autocomplete="off" spellcheck="false"></label><label>Compare with <span>(optional)</span><input id="package-b" placeholder="preact" autocomplete="off" spellcheck="false"></label><button id="lookup" type="submit">Look up live</button></div><p id="input-note" class="input-note">Live lookups, including the pairs below, send package names to npm and jsDelivr. Only metadata is fetched. No package code runs.</p><div id="live-pairs" class="examples" hidden>Look up both live</div></form><div class="examples"><span>Fill the first box</span><div id="examples"></div></div>
 <div class="status-row"><p id="status" role="status" aria-live="polite">Loading retained package records…</p><div class="exports"><button id="export-json" class="secondary" disabled>Save JSON receipt</button><button id="export-csv" class="secondary" disabled>Export releases CSV</button></div></div>

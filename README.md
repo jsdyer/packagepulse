@@ -30,6 +30,10 @@ Each adapter in [the comparison model](web/registries/model.mjs) keeps registry,
 
 The annual chart includes all dated versions by default. Its prerelease filter looks for a hyphen before any build metadata. Major shortcuts compare successive dated x.0.0 records present in this capture. Date ties follow the registry record’s normalized version ordering. Links in the chart and comparison reopen saved packages as their captures refresh. Live names stay out of these links. Changing the saved examples can make an older selection unavailable.
 
+## Stepping through versions
+
+Use **Compare versions** to reach the two npm version selectors. **Older** and **Newer** move each selector independently in the captured publication order, including previews. Undated records remain available in the lists but cannot be stepped through chronologically. **Swap versions** reverses the comparison and recalculates dependency changes. These controls use the records already loaded, including when comparing live packages.
+
 ## Use the tool
 
 The page begins with real, dated captures for the configured defaults. These let you explore immediately without upstream availability. They are explicitly labeled retained captures. Choose **Look up live** to fetch current metadata; a failed live request is shown as a failure, never replaced silently with an older result.

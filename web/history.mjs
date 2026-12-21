@@ -54,3 +54,12 @@ export function changes(a,b) {
   }
   return rows;
 }
+
+// Versions retain the normalized capture order (newest first, undated last).
+export function versionSteps(versions,index) {
+  if(!versions[index]?.publishedAt)return {older:-1,newer:-1};
+  return {
+    older:versions[index+1]?.publishedAt ? index+1 : -1,
+    newer:versions[index-1]?.publishedAt ? index-1 : -1
+  };
+}

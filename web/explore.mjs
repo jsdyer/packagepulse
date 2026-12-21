@@ -1,4 +1,4 @@
-import {series,peak,milestones,changes} from './history.mjs';
+import {series,peak,milestones,changes,versionSteps} from './history.mjs';
 import {latestRelease,npmURL} from './model.mjs';
 
 const $ = id=>document.getElementById(id);
@@ -59,6 +59,17 @@ export function explorer(saved,restore) {
   }
   function delta() {
     const p=pkg(), a=p.versions.find(v=>v.version===$('before').value), b=p.versions.find(v=>v.version===$('after').value);
+    for(const id of ['before','after']){
+      const picker=$(id);
+      const steps=versionSteps(p.versions,picker.selectedIndex);
+      for(const [direction,index] of Object.entries(steps)) {
+        const step=$(id+'-'+direction);
+        step.disabled=index<0;
+        step.title=index<0?'No adjacent dated version':p.versions[index].version+' · '+day(p.versions[index].publishedAt);
+      }
+    }
+    $('reverse').disabled=a===b;
+    $('version-status').textContent=p.name+' · '+a.version+' → '+b.version;
     const out=$('delta');
     const source=v=>link(v.version,npmURL(p.name)+'/v/'+encodeURIComponent(v.version));
     const size=v=>v.unpackedSize==null?'Not supplied':fmt(v.unpackedSize)+' bytes';
@@ -201,7 +212,30 @@ export function explorer(saved,restore) {
   }
   $('metric').onchange=()=>{chart(selected);share('history');};
   $('diff-name').onchange=()=>pair($('diff-name').value);
-  for(const id of ['before','after']) $(id).onchange=()=>{delta();share('versions');};
+  function changed() {
+    delta();
+    share('versions');
+  }
+  for(const id of ['before','after']){
+    const picker=$(id);
+    picker.onchange=changed;
+    for(const direction of ['older','newer']){
+      const step=$(id+'-'+direction);
+      step.onclick=()=>{
+        const index=versionSteps(pkg().versions,picker.selectedIndex)[direction];
+        if(index<0)return;
+        picker.selectedIndex=index;
+        changed();
+        if(step.disabled)picker.focus({preventScroll:true});
+      };
+    }
+  }
+  $('reverse').onclick=()=>{
+    const from=$('before').value;
+    $('before').value=$('after').value;
+    $('after').value=from;
+    changed();
+  };
 
   function load(input,size,isSaved) {
     records=input.filter(r=>r.pkg);retained=isSaved;pageSize=size;

@@ -15,3 +15,11 @@ test('export contains every version and protects formula-like cells',()=>{const 
 test('untrusted URLs cannot become active script links',()=>{assert.equal(safeURL('javascript:alert(1)'),null);assert.equal(safeURL('https://user:password@example.com'),null);assert.equal(safeURL('https://example.com'),'https://example.com/');});
 test('editable defaults and expanded shortcut lists pass without exact-count assumptions',()=>{const config=JSON.parse(fs.readFileSync(new URL('../web/config.json',import.meta.url)));const expanded={...config,defaultPackages:['another-package','@scope/test'],examplePackages:Array.from({length:40},(_,n)=>`package-${n}`)};assert.equal(validateConfig(expanded).examplePackages.length,40);assert.throws(()=>validateConfig({...config,releasePageSize:0}));});
 test('real retained captures have complete version and source metadata',()=>{const data=JSON.parse(fs.readFileSync(new URL('../web/data/defaults.json',import.meta.url)));assert.ok(data.packages.length>0);for(const {pkg,stats}of data.packages){assert.ok(pkg.versions.length>0);assert.equal(pkg.source,registryURL(pkg.name));assert.ok(pkg.capturedAt);if(stats)assert.ok(stats.hits>=0);}});
+
+import {versionSteps} from '../web/history.mjs';
+test('version controls respect capture order, include previews and stop at missing dates',()=>{
+  assert.deepEqual(versionSteps(pkg.versions,0),{older:1,newer:-1});
+  assert.deepEqual(versionSteps(pkg.versions,1),{older:-1,newer:0});
+  assert.deepEqual(versionSteps(pkg.versions,2),{older:-1,newer:-1});
+  assert.deepEqual(versionSteps([pkg.versions[1]],0),{older:-1,newer:-1});
+});

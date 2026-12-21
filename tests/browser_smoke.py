@@ -55,6 +55,16 @@ def main():
                 page.locator('#drill details a').first.wait_for()
                 page.locator('#after').select_option(index=0)
                 assert 'package=' in page.url
+                if page.locator('#after-older').is_enabled():
+                    current=page.locator('#after').input_value()
+                    page.locator('#after-older').click()
+                    assert page.locator('#after').input_value()!=current
+                    page.locator('#after-newer').click()
+                    assert page.locator('#after').input_value()==current
+                    if page.locator('#reverse').is_enabled():
+                        page.locator('#reverse').click()
+                        assert page.locator('#before').input_value()==current
+                        page.locator('#reverse').click()
                 saved_pair = page.url
                 page.reload()
                 page.wait_for_function("document.querySelector('#delta table')")
