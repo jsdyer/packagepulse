@@ -35,9 +35,18 @@ export function normalizePackage(raw, expectedName, capturedAt = new Date().toIS
 }
 export function normalizeStats(raw, name, period = 'month', capturedAt = new Date().toISOString()) {
   const dates = raw?.hits?.dates;
-  if (!dates || typeof dates !== 'object' || Array.isArray(dates) || !Number.isFinite(raw.hits.total) || raw.hits.total < 0) throw new Error('CDN usage data is unavailable for this package.');
-  const points = Object.entries(dates).filter(([day,n]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(n) && n >= 0).sort(([a],[b]) => a.localeCompare(b));
-  return {period, capturedAt:date(capturedAt), hits:raw.hits.total, from:points[0]?.[0] || null, through:points.at(-1)?.[0] || null, points, source:statsURL(name,period)};
+  const reportedHits = raw?.hits?.total;
+  if (!dates || typeof dates !== 'object' || Array.isArray(dates) || !Number.isSafeInteger(reportedHits) || reportedHits < 0) {
+    throw new Error('CDN usage data is unavailable for this package.');
+  }
+  const points = Object.entries(dates).sort(([a],[b]) => a.localeCompare(b));
+  const valid = ([day,n]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && date(day)?.slice(0,10) === day && Number.isSafeInteger(n) && n >= 0;
+  const hits = points.reduce((sum,[,n]) => sum+n,0);
+  if (!points.length || !points.every(valid) || !Number.isSafeInteger(hits)) throw new Error('Invalid daily CDN request counts.');
+  // Keep the provider's separately supplied period counter, even when the
+  // daily series adds up differently. Every chart uses the dated series.
+  return {period, capturedAt:date(capturedAt), hits, reportedHits, difference:reportedHits-hits,
+    from:points[0][0], through:points.at(-1)[0], points, source:statsURL(name,period)};
 }
 export function latestRelease(pkg) { return pkg.versions.find(v => v.version === pkg.tags.latest) || null; }
 export function ageDays(publishedAt, now = Date.now()) { const time = Date.parse(publishedAt); return Number.isFinite(time) ? Math.max(0, Math.floor((now-time)/86400000)) : null; }

@@ -117,7 +117,7 @@ def main():
                 # The optional Worker changes transport, not lookup coverage.
                 page.route("**/packagepulse/config.json", lambda route: route.fulfill(status=200, json={**config, "apiBase": "/api"}))
                 page.route("**/api/package?*", npm)
-                page.route("**/api/stats?*", lambda route: route.fulfill(status=200, json={"hits": {"total": 3, "dates": {"2026-11-01": 3}}}, headers={"X-PackagePulse-Captured-At": "2026-11-22T12:00:00Z"}))
+                page.route("**/api/stats?*", lambda route: route.fulfill(status=200, json={"hits": {"total": 4, "dates": {"2026-11-01": 3}}}, headers={"X-PackagePulse-Captured-At": "2026-11-22T12:00:00Z"}))
                 page.reload()
                 page.locator(".package-card").first.wait_for()
                 page.locator("#package-a").fill("@example/worker-package")
@@ -127,6 +127,7 @@ def main():
                 card.wait_for()
                 assert "shared cache" in card.inner_text().lower(), card.inner_text()
                 assert "2026-11-22 12:00:00 UTC" in card.inner_text()
+                assert "jsDelivr reports 4 for the period, 1 more than the daily sum" in card.inner_text()
                 assert "Cloudflare Worker" in page.locator("#transport-note").text_content()
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
